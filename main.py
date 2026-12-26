@@ -11,6 +11,7 @@ is genuinely ready in about three minutes from everyday ingredients.
 """
 
 import os
+import re
 
 LINE = (
     "Whisk 250g Greek yogurt, 1 tbsp peanut butter, 1 tsp honey, cocoa, "
@@ -34,6 +35,21 @@ def validate(line: str) -> None:
     )
     for word in ("banana", "granola", "flaky salt"):
         assert word in line, f"missing everyday ingredient: {word}"
+    # Revision pass: pin the claims numerically, not just as substrings,
+    # so a future edit cannot quietly weaken the recipe below the brief.
+    assert line.isascii(), "plain ASCII, so the 180-char count is exact"
+    assert "  " not in line and line.endswith("."), "clean single sentence"
+    protein = re.search(r"~(\d+)g protein", line)
+    assert protein and int(protein.group(1)) >= 25, "genuinely high protein"
+    minutes = re.search(r"(\d+) min\.$", line)
+    assert minutes and int(minutes.group(1)) <= 5, "within five minutes"
+    # No cooking step may sneak in: whisking/folding/topping is what
+    # makes the three-minute, one-bowl promise true.
+    for verb in ("bake", "boil", "fry", "microwave", "simmer", "roast"):
+        assert verb not in line.lower(), f"no-cook bowl, found: {verb}"
+    # Flavour finish must stay: sweet, salty and crunchy in one bowl.
+    for word in ("honey", "cocoa", "cinnamon", "crushed peanuts"):
+        assert word in line, f"missing flavour element: {word}"
 
 
 def main() -> None:
