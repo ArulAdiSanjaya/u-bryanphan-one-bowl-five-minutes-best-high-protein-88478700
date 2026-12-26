@@ -50,6 +50,12 @@ def validate(line: str) -> None:
     # Flavour finish must stay: sweet, salty and crunchy in one bowl.
     for word in ("honey", "cocoa", "cinnamon", "crushed peanuts"):
         assert word in line, f"missing flavour element: {word}"
+    # Order matters for a no-cook bowl: whisk the base first, fold the
+    # banana in, and only then top — reversing it would crush the
+    # granola and lose the crunch the recipe promises.
+    assert line.index("Whisk") < line.index("fold in banana") < line.index("top granola"), (
+        "whisk, then fold, then top"
+    )
 
 
 def main() -> None:
