@@ -56,6 +56,18 @@ def validate(line: str) -> None:
     assert line.index("Whisk") < line.index("fold in banana") < line.index("top granola"), (
         "whisk, then fold, then top"
     )
+    # Portion sanity: the yogurt base must stay a plausible single
+    # serving (enough for the protein claim, not a family tub), and
+    # the honey must stay a teaspoon-level sweetener so the bowl
+    # reads as a high-protein snack, not dessert in disguise.
+    yogurt = re.search(r"(\d+)g Greek yogurt", line)
+    assert yogurt and 200 <= int(yogurt.group(1)) <= 300, "single-serving base"
+    honey = re.search(r"(\d+) tsp honey", line)
+    assert honey and int(honey.group(1)) <= 2, "honey sweetens, it does not dominate"
+    # Exactly one bowl and one protein claim, with the sweet-salty
+    # contrast named — duplicates would make the brief ambiguous.
+    assert line.count("one bowl") == 1 and line.count("protein") == 1
+    assert "sweet-salty" in line, "name the flavour contrast"
 
 
 def main() -> None:
